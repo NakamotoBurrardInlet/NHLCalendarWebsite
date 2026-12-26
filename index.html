@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHL 2026–2027 Season Calendar & Live Tracker | Golden Knights Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel/Rajdhani for crisp NHL athletic styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DYNAMIC TEAM THEME VARIABLES (Default: Vegas Golden Knights)
+       ===================================================================== */
+    :root {
+      --primary: #B4975A;       /* Metallic Gold */
+      --primary-bright: #D6B978;
+      --secondary: #333F42;     /* Steel Gray */
+      --accent: #C8102E;        /* Crimson Red */
+      --bg-body: #090b0d;       /* Obsidian */
+      --bg-card: rgba(20, 24, 28, 0.85);
+      --bg-card-hover: rgba(30, 36, 42, 0.95);
+      --bg-surface: #111519;
+      --border-subtle: rgba(180, 151, 90, 0.28);
+      --text-main: #f5f5f5;
+      --text-muted: #9ca3af;
+      --glow: rgba(180, 151, 90, 0.35);
+      --header-grad: linear-gradient(135deg, #1b2225 0%, #0a0c0e 60%, #2c2414 100%);
+      --badge-win: #10b981;
+      --badge-loss: #ef4444;
+      --badge-ot: #f59e0b;
+      --badge-live: #C8102E;
+    }
+
+    /* Light mode override */
+    body.ui-light {
+      --bg-body: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-hover: rgba(248, 250, 252, 1);
+      --bg-surface: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: rgba(15, 23, 42, 0.16);
+      --header-grad: linear-gradient(135deg, #ffffff 0%, #e2e8f0 65%, var(--primary) 140%);
+    }
+
+    /* Rainbow Accent mode */
+    body.ui-rainbow {
+      --border-subtle: rgba(255, 255, 255, 0.25);
+    }
+    body.ui-rainbow .rainbow-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ec4899);
+      background-size: 200% 100%;
+      animation: rainbowMove 4s linear infinite;
+    }
+    @keyframes rainbowMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--glow) 0%, transparent 32%),
+        radial-gradient(circle at 88% 8%, rgba(200, 16, 46, 0.12) 0%, transparent 28%);
+      background-attachment: fixed;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-display {
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      transition: border-color 0.25s ease, transform 0.2s ease, background 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: var(--primary);
+    }
+
+    .metallic-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-bright) 50%, var(--primary) 100%);
+      color: #0b0d0f;
+      font-weight: 700;
+      box-shadow: 0 4px 16px var(--glow);
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metallic-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px var(--glow);
+    }
+    .metallic-btn:active {
+      transform: translateY(0);
+    }
+
+    .vgk-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .vgk-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.12) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmer 6s infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      35%, 100% { transform: translateX(100%); }
+    }
+
+    .pulse-live {
+      animation: livePulse 1.6s infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-surface); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 999px; }
+
+    /* Subtle Geometric Shield Motif Background */
+    .hero-header {
+      background: var(--header-grad);
+      border-bottom: 2px solid var(--primary);
+      position: relative;
+    }
+    .hero-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image: linear-gradient(30deg, var(--primary) 12%, transparent 12.5%, transparent 87%, var(--primary) 87.5%, var(--primary)),
+                        linear-gradient(150deg, var(--primary) 12%, transparent 12.5%, transparent 87%, var(--primary) 87.5%, var(--primary));
+      background-size: 40px 70px;
+      pointer-events: none;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .glass-card { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30">
+  <div class="rainbow-bar"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- HEADER & THEME CONTROL BAR -->
+  <header class="hero-header sticky top-0 z-40 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand / Crest -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 vgk-shimmer border-2"
+             style="background: linear-gradient(145deg, var(--secondary), #000); border-color: var(--primary); box-shadow: 0 0 18px var(--glow);">
+          <!-- Inline SVG Hockey Shield Crest -->
+          <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L52 14V31C52 44.5 43.2 53.6 32 58C20.8 53.6 12 44.5 12 31V14L32 6Z" fill="var(--secondary)" stroke="var(--primary)" stroke-width="3"/>
+            <path d="M20 20L32 42L44 20H37L32 30L27 20H20Z" fill="var(--primary)"/>
+            <path d="M29 14H35L32 22L29 14Z" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide leading-none flex items-center gap-2">
+            <span id="brandTitle">NHL 2026–2027</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-sans font-semibold uppercase tracking-wider border"
+                  style="background: rgba(200,16,46,0.18); border-color: var(--accent); color: #fff;">
+              Live Hub
+            </span>
+          </h1>
+          <p class="text-xs sm:text-sm mt-1" style="color: var(--text-muted);" id="brandSubtitle">
+            Vegas Golden Knights Edition • 84-Game Season Calendar & Gemini AI Predictor
+          </p>
+        </div>
+      </div>
+
+      <!-- Theme Switcher & Action Controls -->
+      <div class="flex flex-wrap items-center gap-2.5 no-print">
+        <!-- Team Theme Selector -->
+        <div class="flex items-center gap-2 bg-black/30 rounded-xl px-3 py-1.5 border" style="border-color: var(--border-subtle);">
+          <label for="teamThemeSelect" class="text-xs font-semibold uppercase tracking-wider opacity-80">Theme</label>
+          <select id="teamThemeSelect" class="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer pr-1">
+            <option value="VGK" class="bg-slate-900 text-white">Vegas Golden Knights</option>
+            <option value="VAN" class="bg-slate-900 text-white">Vancouver Canucks</option>
+            <option value="CAR" class="bg-slate-900 text-white">Carolina Hurricanes</option>
+            <option value="EDM" class="bg-slate-900 text-white">Edmonton Oilers</option>
+            <option value="TOR" class="bg-slate-900 text-white">Toronto Maple Leafs</option>
+            <option value="DAL" class="bg-slate-900 text-white">Dallas Stars</option>
+            <option value="COL" class="bg-slate-900 text-white">Colorado Avalanche</option>
+            <option value="SEA" class="bg-slate-900 text-white">Seattle Kraken</option>
+            <option value="BOS" class="bg-slate-900 text-white">Boston Bruins</option>
+          </select>
+        </div>
+
+        <!-- Light / Dark / Rainbow Toggle -->
+        <div class="flex rounded-xl overflow-hidden border bg-black/30 text-xs font-semibold" style="border-color: var(--border-subtle);">
+          <button onclick="setUiMode('dark')" id="btnModeDark" class="px-2.5 py-2 hover:bg-white/10 transition">Dark</button>
+          <button onclick="setUiMode('light')" id="btnModeLight" class="px-2.5 py-2 hover:bg-white/10 transition">Light</button>
+          <button onclick="setUiMode('rainbow')" id="btnModeRainbow" class="px-2.5 py-2 hover:bg-white/10 transition">Rainbow</button>
+        </div>
+
+        <!-- Sync Live NHL API Button -->
+        <button id="syncApiBtn" onclick="syncLiveNHLApi()" class="metallic-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+          <svg id="syncSpinner" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Sync NHL API
+        </button>
+
+        <!-- Add Custom Game / Import -->
+        <button onclick="openAddGameModal()" class="rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold border hover:bg-white/10 transition flex items-center gap-1.5 cursor-pointer" style="border-color: var(--border-subtle);">
+          <span>+</span> Add Game
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI DASHBOARD STATS BAR -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);" id="kpiTeamLabel">VGK Record</div>
+        <div class="font-display text-2xl sm:text-3xl font-bold mt-1" id="kpiRecord">0-0-0</div>
+        <div class="text-[11px] mt-0.5" style="color: var(--primary);">W - L - OT</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Points</div>
+        <div class="font-display text-2xl sm:text-3xl font-bold mt-1" id="kpiPoints">0</div>
+        <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">2 per W • 1 per OT</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Completed</div>
+        <div class="font-display text-2xl sm:text-3xl font-bold mt-1 text-emerald-400" id="kpiCompleted">0</div>
+        <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Final in Calendar</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Upcoming</div>
+        <div class="font-display text-2xl sm:text-3xl font-bold mt-1 text-sky-400" id="kpiUpcoming">0</div>
+        <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Scheduled Slate</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold flex items-center gap-1.5" style="color: var(--text-muted);">
+          <span class="w-2 h-2 rounded-full bg-red-500 pulse-live inline-block"></span> Live Today
+        </div>
+        <div class="font-display text-2xl sm:text-3xl font-bold mt-1 text-red-400" id="kpiLive">0</div>
+        <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Dec 26, 2026 Slate</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--text-muted);">Last Synced</div>
+        <div class="font-display text-lg sm:text-xl font-bold mt-1.5 leading-tight" id="kpiSynced">Seeded</div>
+        <div class="text-[11px] mt-1 truncate" style="color: var(--text-muted);" id="kpiSyncMode">Offline/Ready</div>
+      </div>
+    </section>
+
+    <!-- GEMINI AI 1-WEEK PREDICTION HUB -->
+    <section class="glass-card rounded-2xl p-5 no-print" style="border-color: var(--primary);">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <span class="inline-flex w-7 h-7 rounded-lg items-center justify-center text-sm" style="background: var(--primary); color: #000;">✦</span>
+            Gemini AI Prediction Hub
+            <span class="text-xs font-sans font-medium px-2 py-0.5 rounded-full bg-white/10" style="color: var(--primary);">Next 7 Days (Dec 26 – Jan 2)</span>
+          </h2>
+          <p class="text-xs sm:text-sm mt-1" style="color: var(--text-muted);">
+            Connect your Google Gemini API key (stored locally in your browser) to predict final scores, OT/SO odds, and tactical breakdowns for the upcoming week.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="password" id="geminiApiKey" placeholder="Paste Gemini API Key..."
+                 class="rounded-xl px-3 py-2 text-xs sm:text-sm bg-black/40 border focus:outline-none focus:ring-2 w-48 sm:w-56"
+                 style="border-color: var(--border-subtle); --tw-ring-color: var(--primary);" />
+          <select id="geminiModelSelect" class="rounded-xl px-2.5 py-2 text-xs sm:text-sm bg-black/40 border focus:outline-none"
+                  style="border-color: var(--border-subtle);">
+            <option value="gemini-2.5-flash" class="bg-slate-900 text-white">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro" class="bg-slate-900 text-white">gemini-2.5-pro</option>
+          </select>
+          <button onclick="runGeminiPredictions()" id="predictBtn" class="metallic-btn rounded-xl px-4 py-2 text-xs sm:text-sm cursor-pointer">
+            Predict Next 7 Days
+          </button>
+          <button onclick="runDemoPredictions()" class="rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Demo Preview
+          </button>
+        </div>
+      </div>
+
+      <!-- Prediction Results Grid -->
+      <div id="predictionsContainer" class="mt-4 hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs uppercase tracking-wider font-semibold" style="color: var(--primary);" id="predictionSourceLabel">AI Forecast Output</span>
+          <button onclick="clearPredictions()" class="text-xs underline opacity-70 hover:opacity-100 cursor-pointer">Clear</button>
+        </div>
+        <div id="predictionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- FILTERS, VIEW SWITCHER & EXPORT TOOLBAR -->
+    <section class="glass-card rounded-2xl p-4 no-print">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterTeam" class="rounded-xl px-3 py-2 text-xs sm:text-sm bg-black/35 border focus:outline-none" style="border-color: var(--border-subtle);">
+            <option value="ALL" class="bg-slate-900 text-white">All Teams</option>
+          </select>
+          <select id="filterMonth" class="rounded-xl px-3 py-2 text-xs sm:text-sm bg-black/35 border focus:outline-none" style="border-color: var(--border-subtle);">
+            <option value="2026-09" class="bg-slate-900 text-white">September 2026</option>
+            <option value="2026-10" class="bg-slate-900 text-white">October 2026</option>
+            <option value="2026-11" class="bg-slate-900 text-white">November 2026</option>
+            <option value="2026-12" selected class="bg-slate-900 text-white">December 2026</option>
+            <option value="2027-01" class="bg-slate-900 text-white">January 2027</option>
+            <option value="2027-02" class="bg-slate-900 text-white">February 2027</option>
+            <option value="2027-03" class="bg-slate-900 text-white">March 2027</option>
+            <option value="2027-04" class="bg-slate-900 text-white">April 2027</option>
+            <option value="ALL" class="bg-slate-900 text-white">Full Season</option>
+          </select>
+          <select id="filterStatus" class="rounded-xl px-3 py-2 text-xs sm:text-sm bg-black/35 border focus:outline-none" style="border-color: var(--border-subtle);">
+            <option value="ALL" class="bg-slate-900 text-white">All Statuses</option>
+            <option value="FINAL" class="bg-slate-900 text-white">Final</option>
+            <option value="LIVE" class="bg-slate-900 text-white">Live</option>
+            <option value="UPCOMING" class="bg-slate-900 text-white">Upcoming</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Search team, city, event..."
+                 class="rounded-xl px-3 py-2 text-xs sm:text-sm bg-black/35 border focus:outline-none w-44 sm:w-52"
+                 style="border-color: var(--border-subtle);" />
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer opacity-85 ml-1" title="Use public CORS proxy when calling NHL web API directly from browser">
+            <input type="checkbox" id="useCorsProxy" checked class="accent-amber-500" />
+            <span>CORS Proxy</span>
+          </label>
+        </div>
+
+        <!-- View Mode & Export Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex rounded-xl overflow-hidden border bg-black/35 text-xs font-semibold" style="border-color: var(--border-subtle);">
+            <button onclick="setViewMode('agenda')" id="btnViewAgenda" class="px-3 py-2 transition cursor-pointer">Agenda</button>
+            <button onclick="setViewMode('grid')" id="btnViewGrid" class="px-3 py-2 transition cursor-pointer">Month Grid</button>
+          </div>
+          <button onclick="exportICS()" class="rounded-xl px-3 py-2 text-xs font-semibold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Export .ICS
+          </button>
+          <button onclick="exportJSON()" class="rounded-xl px-3 py-2 text-xs font-semibold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Backup .JSON
+          </button>
+          <label class="rounded-xl px-3 py-2 text-xs font-semibold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Import .JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="window.print()" class="rounded-xl px-3 py-2 text-xs font-semibold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">
+            Print
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN CALENDAR CONTENT AREA -->
+    <section id="calendarContainer" class="space-y-4">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-8 mt-6 border-t text-xs flex flex-col sm:flex-row items-center justify-between gap-2 opacity-75" style="border-color: var(--border-subtle);">
+    <div>2026–2027 NHL Season Calendar & Live Tracker • 84-Game Schedule (Sept 29, 2026 – Apr 10, 2027)</div>
+    <div>Pre-seeded through Dec 26, 2026 • Built with Live NHL Web API & Gemini AI</div>
+  </footer>
+
+  <!-- GAME DETAIL MODAL -->
+  <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 relative" style="border-color: var(--primary);">
+      <button onclick="closeGameModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+      <div id="gameModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM GAME MODAL -->
+  <div id="addGameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 relative" style="border-color: var(--primary);">
+      <button onclick="closeAddGameModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+      <h3 class="font-display text-2xl font-bold mb-4">Add Custom Game</h3>
+      <form onsubmit="submitNewGame(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Date</label>
+            <input type="date" id="newGameDate" required value="2026-12-30" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Time (Local)</label>
+            <input type="text" id="newGameTime" value="7:00 PM" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Away Team (e.g. VGK)</label>
+            <input type="text" id="newGameAway" required maxlength="3" placeholder="VGK" class="w-full uppercase rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Home Team (e.g. EDM)</label>
+            <input type="text" id="newGameHome" required maxlength="3" placeholder="EDM" class="w-full uppercase rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs mb-1 opacity-75">Venue / Event Note</label>
+          <input type="text" id="newGameVenue" placeholder="T-Mobile Arena, Las Vegas" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Status</label>
+            <select id="newGameStatus" class="w-full rounded-xl px-2 py-2 bg-black/40 border" style="border-color: var(--border-subtle);">
+              <option value="UPCOMING" class="bg-slate-900">UPCOMING</option>
+              <option value="LIVE" class="bg-slate-900">LIVE</option>
+              <option value="FINAL" class="bg-slate-900">FINAL</option>
+              <option value="FINAL/OT" class="bg-slate-900">FINAL/OT</option>
+              <option value="FINAL/SO" class="bg-slate-900">FINAL/SO</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Away Score</label>
+            <input type="number" id="newGameAwayScore" min="0" value="0" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1 opacity-75">Home Score</label>
+            <input type="number" id="newGameHomeScore" min="0" value="0" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+          </div>
+        </div>
+        <button type="submit" class="w-full metallic-btn rounded-xl py-2.5 mt-2 cursor-pointer">Save Game to Calendar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       TEAM THEMES & DIRECTORY
+       ===================================================================== */
+    const TEAM_THEMES = {
+      VGK: {
+        name: 'Vegas Golden Knights',
+        primary: '#B4975A', bright: '#D6B978', secondary: '#333F42', accent: '#C8102E',
+        glow: 'rgba(180, 151, 90, 0.38)', bgBody: '#090b0d',
+        headerGrad: 'linear-gradient(135deg, #1b2225 0%, #0a0c0e 60%, #2c2414 100%)'
+      },
+      VAN: {
+        name: 'Vancouver Canucks',
+        primary: '#00843D', bright: '#16a34a', secondary: '#00205B', accent: '#041C2C',
+        glow: 'rgba(0, 132, 61, 0.35)', bgBody: '#060c14',
+        headerGrad: 'linear-gradient(135deg, #00205B 0%, #060c14 60%, #004d24 100%)'
+      },
+      CAR: {
+        name: 'Carolina Hurricanes',
+        primary: '#CE1126', bright: '#ef4444', secondary: '#111111', accent: '#A2AAAD',
+        glow: 'rgba(206, 17, 38, 0.35)', bgBody: '#0b090a',
+        headerGrad: 'linear-gradient(135deg, #2b090e 0%, #0b090a 65%, #3a3d40 100%)'
+      },
+      EDM: {
+        name: 'Edmonton Oilers',
+        primary: '#FF4C00', bright: '#fb923c', secondary: '#041E42', accent: '#FF4C00',
+        glow: 'rgba(255, 76, 0, 0.32)', bgBody: '#040a17',
+        headerGrad: 'linear-gradient(135deg, #041E42 0%, #040a17 65%, #471802 100%)'
+      },
+      TOR: {
+        name: 'Toronto Maple Leafs',
+        primary: '#3B82F6', bright: '#60a5fa', secondary: '#00205B', accent: '#FFFFFF',
+        glow: 'rgba(59, 130, 246, 0.35)', bgBody: '#040a18',
+        headerGrad: 'linear-gradient(135deg, #00205B 0%, #040a18 65%, #0a367e 100%)'
+      },
+      DAL: {
+        name: 'Dallas Stars',
+        primary: '#00A859', bright: '#22c55e', secondary: '#111111', accent: '#8F8F8C',
+        glow: 'rgba(0, 168, 89, 0.35)', bgBody: '#060d09',
+        headerGrad: 'linear-gradient(135deg, #00381e 0%, #060d09 65%, #232725 100%)'
+      },
+      COL: {
+        name: 'Colorado Avalanche',
+        primary: '#6F263D', bright: '#9d3b5a', secondary: '#236192', accent: '#A2AAAD',
+        glow: 'rgba(111, 38, 61, 0.42)', bgBody: '#09070c',
+        headerGrad: 'linear-gradient(135deg, #421423 0%, #09070c 60%, #113654 100%)'
+      },
+      SEA: {
+        name: 'Seattle Kraken',
+        primary: '#99D9D9', bright: '#bbf7d0', secondary: '#001628', accent: '#E9072B',
+        glow: 'rgba(153, 217, 217, 0.3)', bgBody: '#030b14',
+        headerGrad: 'linear-gradient(135deg, #001628 0%, #030b14 60%, #123c42 100%)'
+      },
+      BOS: {
+        name: 'Boston Bruins',
+        primary: '#FFB81C', bright: '#fcd34d', secondary: '#111111', accent: '#FFB81C',
+        glow: 'rgba(255, 184, 28, 0.32)', bgBody: '#0a0906',
+        headerGrad: 'linear-gradient(135deg, #2b2005 0%, #0a0906 65%, #1c1917 100%)'
+      }
+    };
+
+    const TEAM_NAMES = {
+      ANA: 'Anaheim Ducks', BOS: 'Boston Bruins', BUF: 'Buffalo Sabres', CGY: 'Calgary Flames',
+      CAR: 'Carolina Hurricanes', CHI: 'Chicago Blackhawks', COL: 'Colorado Avalanche', CBJ: 'Columbus Blue Jackets',
+      DAL: 'Dallas Stars', DET: 'Detroit Red Wings', EDM: 'Edmonton Oilers', FLA: 'Florida Panthers',
+      LAK: 'Los Angeles Kings', MIN: 'Minnesota Wild', MTL: 'Montreal Canadiens', NSH: 'Nashville Predators',
+      NJD: 'New Jersey Devils', NYI: 'New York Islanders', NYR: 'New York Rangers', OTT: 'Ottawa Senators',
+      PHI: 'Philadelphia Flyers', PIT: 'Pittsburgh Penguins', SJS: 'San Jose Sharks', SEA: 'Seattle Kraken',
+      STL: 'St. Louis Blues', TBL: 'Tampa Bay Lightning', TOR: 'Toronto Maple Leafs', UTA: 'Utah Mammoth',
+      VAN: 'Vancouver Canucks', VGK: 'Vegas Golden Knights', WSH: 'Washington Capitals', WPG: 'Winnipeg Jets'
+    };
+
+    /* =====================================================================
+       PRE-SEEDED 2026–2027 NHL SEASON DATA (Current as of Dec 26, 2026)
+       ===================================================================== */
+    const SEED_GAMES = [
+      // Early Season & Tentpole Events
+      { id: '2026-09-29-VGK-LAK', date: '2026-09-29', time: '7:00 PM', away: 'LAK', home: 'VGK', awayScore: 2, homeScore: 4, status: 'FINAL', venue: 'T-Mobile Arena, Las Vegas', event: 'Opening Night' },
+      { id: '2026-10-25-MTL-WPG', date: '2026-10-25', time: '4:00 PM', away: 'MTL', home: 'WPG', awayScore: 2, homeScore: 3, status: 'FINAL/OT', venue: 'Princess Auto Stadium, Winnipeg', event: '2026 Heritage Classic' },
+      { id: '2026-11-12-EDM-VGK', date: '2026-11-12', time: '7:00 PM', away: 'EDM', home: 'VGK', awayScore: 3, homeScore: 5, status: 'FINAL', venue: 'T-Mobile Arena, Las Vegas', event: 'Pacific Rivalry' },
+      { id: '2026-12-05-VGK-DAL', date: '2026-12-05', time: '6:00 PM', away: 'VGK', home: 'DAL', awayScore: 3, homeScore: 2, status: 'FINAL/SO', venue: 'American Airlines Center, Dallas', event: '' },
+      { id: '2026-12-18-VAN-VGK', date: '2026-12-18', time: '7:00 PM', away: 'VAN', home: 'VGK', awayScore: 2, homeScore: 4, status: 'FINAL', venue: 'T-Mobile Arena, Las Vegas', event: '' },
+
+      // Completed Games: Dec 22, 2026
+      { id: '2026-12-22-DAL-CGY', date: '2026-12-22', time: '7:00 PM', away: 'DAL', home: 'CGY', awayScore: 5, homeScore: 2, status: 'FINAL', venue: 'Scotiabank Saddledome, Calgary', event: '' },
+      { id: '2026-12-22-ANA-VGK', date: '2026-12-22', time: '7:00 PM', away: 'ANA', home: 'VGK', awayScore: 3, homeScore: 1, status: 'FINAL', venue: 'T-Mobile Arena, Las Vegas', event: '' },
+      { id: '2026-12-22-SJS-SEA', date: '2026-12-22', time: '7:00 PM', away: 'SJS', home: 'SEA', awayScore: 5, homeScore: 2, status: 'FINAL', venue: 'Climate Pledge Arena, Seattle', event: '' },
+
+      // Live / Today Slate: Dec 26, 2026 (Boxing Day)
+      { id: '2026-12-26-FLA-TBL', date: '2026-12-26', time: '4:00 PM', away: 'FLA', home: 'TBL', awayScore: 0, homeScore: 0, status: 'LIVE', period: '1st • 11:42', venue: 'Amalie Arena, Tampa', event: 'Boxing Day Slate' },
+      { id: '2026-12-26-TOR-MTL', date: '2026-12-26', time: '4:00 PM', away: 'TOR', home: 'MTL', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Bell Centre, Montreal', event: 'Boxing Day Slate' },
+      { id: '2026-12-26-PIT-CAR', date: '2026-12-26', time: '5:00 PM', away: 'PIT', home: 'CAR', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Lenovo Center, Raleigh', event: '' },
+      { id: '2026-12-26-DET-NSH', date: '2026-12-26', time: '5:00 PM', away: 'DET', home: 'NSH', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Bridgestone Arena, Nashville', event: '' },
+      { id: '2026-12-26-NJD-BUF', date: '2026-12-26', time: '5:00 PM', away: 'NJD', home: 'BUF', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'KeyBank Center, Buffalo', event: '' },
+      { id: '2026-12-26-NYI-BOS', date: '2026-12-26', time: '5:00 PM', away: 'NYI', home: 'BOS', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'TD Garden, Boston', event: '' },
+      { id: '2026-12-26-WPG-MIN', date: '2026-12-26', time: '6:00 PM', away: 'WPG', home: 'MIN', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Xcel Energy Center, St. Paul', event: '' },
+      { id: '2026-12-26-CBJ-WSH', date: '2026-12-26', time: '5:00 PM', away: 'CBJ', home: 'WSH', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Capital One Arena, Washington', event: '' },
+      { id: '2026-12-26-UTA-LAK', date: '2026-12-26', time: '7:30 PM', away: 'UTA', home: 'LAK', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Crypto.com Arena, Los Angeles', event: '' },
+      { id: '2026-12-26-VAN-CGY', date: '2026-12-26', time: '7:00 PM', away: 'VAN', home: 'CGY', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Scotiabank Saddledome, Calgary', event: '' },
+      { id: '2026-12-26-VGK-SJS', date: '2026-12-26', time: '7:30 PM', away: 'VGK', home: 'SJS', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'SAP Center, San Jose', event: 'Boxing Day Slate' },
+
+      // Upcoming Week: Dec 27 – Dec 31, 2026
+      { id: '2026-12-27-COL-ANA', date: '2026-12-27', time: '6:00 PM', away: 'COL', home: 'ANA', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Honda Center, Anaheim', event: '' },
+      { id: '2026-12-28-VGK-MIN', date: '2026-12-28', time: '6:00 PM', away: 'VGK', home: 'MIN', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Xcel Energy Center, St. Paul', event: '' },
+      { id: '2026-12-28-LAK-VAN', date: '2026-12-28', time: '7:00 PM', away: 'LAK', home: 'VAN', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Rogers Arena, Vancouver', event: '' },
+      { id: '2026-12-28-EDM-WSH', date: '2026-12-28', time: '5:00 PM', away: 'EDM', home: 'WSH', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Capital One Arena, Washington', event: '' },
+      { id: '2026-12-28-TBL-CAR', date: '2026-12-28', time: '5:00 PM', away: 'TBL', home: 'CAR', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Lenovo Center, Raleigh', event: '' },
+      { id: '2026-12-29-VGK-CHI', date: '2026-12-29', time: '6:30 PM', away: 'VGK', home: 'CHI', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'United Center, Chicago', event: '' },
+      { id: '2026-12-31-COL-UTA', date: '2026-12-31', time: '2:00 PM', away: 'COL', home: 'UTA', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Rice-Eccles Stadium, Salt Lake City', event: '2026 NHL Winter Classic' },
+
+      // Early 2027 Key Dates & Tentpole Events
+      { id: '2027-01-02-VGK-SEA', date: '2027-01-02', time: '7:00 PM', away: 'SEA', home: 'VGK', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'T-Mobile Arena, Las Vegas', event: '' },
+      { id: '2027-02-04-ALLSTAR', date: '2027-02-04', time: 'All Day', away: 'EAST', home: 'WEST', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'All-Star Break (Feb 4–7)', event: '2027 All-Star Weekend' },
+      { id: '2027-02-20-VGK-DAL', date: '2027-02-20', time: '5:00 PM', away: 'VGK', home: 'DAL', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'AT&T Stadium, Arlington', event: '2027 NHL Stadium Series' },
+      { id: '2027-04-10-VGK-COL', date: '2027-04-10', time: '7:00 PM', away: 'COL', home: 'VGK', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'T-Mobile Arena, Las Vegas', event: 'Regular Season Finale' }
+    ];
+
+    /* =====================================================================
+       APP STATE & STORAGE
+       ===================================================================== */
+    let games = [];
+    let activeTheme = 'VGK';
+    let viewMode = 'agenda'; // 'agenda' | 'grid'
+    let predictions = {};
+    let currentGameModalId = null;
+
+    function loadState() {
+      const savedGames = localStorage.getItem('nhl_2627_games');
+      games = savedGames ? JSON.parse(savedGames) : [...SEED_GAMES];
+
+      const savedTheme = localStorage.getItem('nhl_2627_theme') || 'VGK';
+      activeTheme = savedTheme;
+      document.getElementById('teamThemeSelect').value = activeTheme;
+      applyTeamTheme(activeTheme);
+
+      const savedKey = localStorage.getItem('nhl_2627_gemini_key') || '';
+      document.getElementById('geminiApiKey').value = savedKey;
+
+      const savedPreds = localStorage.getItem('nhl_2627_predictions');
+      if (savedPreds) {
+        predictions = JSON.parse(savedPreds);
+        renderPredictions();
+      }
+
+      const savedSync = localStorage.getItem('nhl_2627_last_sync');
+      if (savedSync) {
+        document.getElementById('kpiSynced').textContent = savedSync;
+        document.getElementById('kpiSyncMode').textContent = 'NHL Web API';
+      }
+
+      populateTeamFilter();
+      setViewMode('agenda');
+      setUiMode(localStorage.getItem('nhl_2627_ui_mode') || 'dark');
+      updateKPIs();
+      renderCalendar();
+    }
+
+    function saveGames() {
+      localStorage.setItem('nhl_2627_games', JSON.stringify(games));
+      updateKPIs();
+      renderCalendar();
+    }
+
+    /* =====================================================================
+       THEME SWITCHING
+       ===================================================================== */
+    function applyTeamTheme(code) {
+      const t = TEAM_THEMES[code] || TEAM_THEMES.VGK;
+      activeTheme = code;
+      localStorage.setItem('nhl_2627_theme', code);
+
+      const r = document.documentElement.style;
+      r.setProperty('--primary', t.primary);
+      r.setProperty('--primary-bright', t.bright);
+      r.setProperty('--secondary', t.secondary);
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--glow', t.glow);
+      if (!document.body.classList.contains('ui-light')) {
+        r.setProperty('--bg-body', t.bgBody);
+        r.setProperty('--header-grad', t.headerGrad);
+      }
+
+      document.getElementById('brandSubtitle').textContent =
+        `${t.name} Edition • 84-Game Season Calendar & Gemini AI Predictor`;
+      document.getElementById('kpiTeamLabel').textContent = `${code} Record`;
+      updateKPIs();
+      renderCalendar();
+    }
+
+    function setUiMode(mode) {
+      document.body.classList.remove('ui-light', 'ui-rainbow');
+      if (mode === 'light') {
+        document.body.classList.add('ui-light');
+        document.documentElement.style.removeProperty('--bg-body');
+        document.documentElement.style.removeProperty('--header-grad');
+      } else {
+        if (mode === 'rainbow') document.body.classList.add('ui-rainbow');
+        applyTeamTheme(activeTheme);
+      }
+      localStorage.setItem('nhl_2627_ui_mode', mode);
+      ['Dark', 'Light', 'Rainbow'].forEach(m => {
+        const el = document.getElementById('btnMode' + m);
+        el.style.background = m.toLowerCase() === mode ? 'var(--primary)' : 'transparent';
+        el.style.color = m.toLowerCase() === mode ? '#000' : '';
+      });
+    }
+
+    /* =====================================================================
+       TOAST HELPER (No alert/confirm!)
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const colors = {
+        info: 'border-amber-400/50 bg-slate-900/95',
+        success: 'border-emerald-400/60 bg-slate-900/95',
+        error: 'border-red-500/60 bg-slate-900/95'
+      };
+      div.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm text-white shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 300); }, 3600);
+    }
+
+    /* =====================================================================
+       KPI CALCULATIONS (W/L/OT relative to selected Theme Team)
+       ===================================================================== */
+    function getTeamResultBadge(game, teamCode) {
+      if (!game.status.startsWith('FINAL')) return null;
+      const isHome = game.home === teamCode;
+      const isAway = game.away === teamCode;
+      if (!isHome && !isAway) return null;
+
+      const myScore = isHome ? game.homeScore : game.awayScore;
+      const oppScore = isHome ? game.awayScore : game.homeScore;
+      if (myScore > oppScore) return { label: 'W', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+      if (game.status.includes('OT') || game.status.includes('SO')) {
+        return { label: 'OTL', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+      }
+      return { label: 'L', cls: 'bg-red-500/20 text-red-300 border-red-500/40' };
+    }
+
+    function updateKPIs() {
+      let w = 0, l = 0, otl = 0, completed = 0, upcoming = 0, live = 0;
+      games.forEach(g => {
+        if (g.status.startsWith('FINAL')) completed++;
+        else if (g.status === 'LIVE') live++;
+        else upcoming++;
+
+        const res = getTeamResultBadge(g, activeTheme);
+        if (res) {
+          if (res.label === 'W') w++;
+          else if (res.label === 'OTL') otl++;
+          else l++;
+        }
+      });
+
+      document.getElementById('kpiRecord').textContent = `${w}-${l}-${otl}`;
+      document.getElementById('kpiPoints').textContent = (w * 2) + otl;
+      document.getElementById('kpiCompleted').textContent = completed;
+      document.getElementById('kpiUpcoming').textContent = upcoming;
+      document.getElementById('kpiLive').textContent = live;
+    }
+
+    /* =====================================================================
+       FILTERING & RENDERING
+       ===================================================================== */
+    function populateTeamFilter() {
+      const sel = document.getElementById('filterTeam');
+      const codes = Object.keys(TEAM_NAMES).sort();
+      codes.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.className = 'bg-slate-900 text-white';
+        opt.textContent = `${c} – ${TEAM_NAMES[c]}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function getFilteredGames() {
+      const team = document.getElementById('filterTeam').value;
+      const month = document.getElementById('filterMonth').value;
+      const status = document.getElementById('filterStatus').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      return games
+        .filter(g => {
+          if (team !== 'ALL' && g.home !== team && g.away !== team) return false;
+          if (month !== 'ALL' && !g.date.startsWith(month)) return false;
+          if (status === 'FINAL' && !g.status.startsWith('FINAL')) return false;
+          if (status === 'LIVE' && g.status !== 'LIVE') return false;
+          if (status === 'UPCOMING' && g.status !== 'UPCOMING') return false;
+          if (q) {
+            const hay = `${g.away} ${g.home} ${TEAM_NAMES[g.away] || ''} ${TEAM_NAMES[g.home] || ''} ${g.venue || ''} ${g.event || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('btnViewAgenda').style.background = mode === 'agenda' ? 'var(--primary)' : 'transparent';
+      document.getElementById('btnViewAgenda').style.color = mode === 'agenda' ? '#000' : '';
+      document.getElementById('btnViewGrid').style.background = mode === 'grid' ? 'var(--primary)' : 'transparent';
+      document.getElementById('btnViewGrid').style.color = mode === 'grid' ? '#000' : '';
+      renderCalendar();
+    }
+
+    function statusBadgeHtml(g) {
+      if (g.status === 'LIVE') {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500 pulse-live"></span> LIVE ${g.period ? '• ' + g.period : ''}
+        </span>`;
+      }
+      if (g.status.startsWith('FINAL')) {
+        return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/20">${g.status}</span>`;
+      }
+      return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">UPCOMING</span>`;
+    }
+
+    function renderCalendar() {
+      const container = document.getElementById('calendarContainer');
+      const filtered = getFilteredGames();
+
+      if (viewMode === 'grid') {
+        renderMonthGrid(container, filtered);
+      } else {
+        renderAgendaView(container, filtered);
+      }
+    }
+
+    function renderAgendaView(container, list) {
+      if (!list.length) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-10 text-center opacity-75">No games match your current filters. Try switching to another month or "All Teams".</div>`;
+        return;
+      }
+
+      // Group by date
+      const groups = {};
+      list.forEach(g => {
+        if (!groups[g.date]) groups[g.date] = [];
+        groups[g.date].push(g);
+      });
+
+      container.innerHTML = Object.keys(groups).map(dateStr => {
+        const dObj = new Date(dateStr + 'T12:00:00');
+        const label = dObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        const cards = groups[dateStr].map(g => {
+          const teamRes = getTeamResultBadge(g, activeTheme);
+          const hasScore = g.awayScore !== null && g.homeScore !== null;
+          const isHighlight = g.home === activeTheme || g.away === activeTheme;
+          const pred = predictions[g.id];
+
+          return `
+            <div onclick="openGameModal('${g.id}')" class="glass-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3 hover:translate-y-[-2px] ${isHighlight ? 'ring-1' : ''}"
+                 style="${isHighlight ? 'border-color: var(--primary); --tw-ring-color: var(--primary);' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${statusBadgeHtml(g)}
+                  ${teamRes ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${teamRes.cls}">${activeTheme} ${teamRes.label}</span>` : ''}
+                  ${g.event ? `<span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full" style="background: var(--primary); color:#000;">${g.event}</span>` : ''}
+                </div>
+                <span class="text-xs font-medium opacity-70 shrink-0">${g.time}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 my-1">
+                <div class="flex-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display text-lg font-bold">${g.away} <span class="text-xs font-sans font-normal opacity-70 hidden sm:inline">${TEAM_NAMES[g.away] || ''}</span></span>
+                    <span class="font-display text-2xl font-bold">${hasScore ? g.awayScore : '—'}</span>
+                  </div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="font-display text-lg font-bold">${g.home} <span class="text-xs font-sans font-normal opacity-70 hidden sm:inline">${TEAM_NAMES[g.home] || ''}</span></span>
+                    <span class="font-display text-2xl font-bold">${hasScore ? g.homeScore : '—'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] pt-2 border-t" style="border-color: rgba(255,255,255,0.08); color: var(--text-muted);">
+                <span class="truncate">${g.venue || 'NHL Arena'}</span>
+                ${pred ? `<span class="font-semibold shrink-0 ml-2" style="color: var(--primary);">✦ AI: ${pred.awayScore}-${pred.homeScore}</span>` : `<span class="opacity-60">Details →</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <h3 class="font-display text-lg font-bold uppercase tracking-wider flex items-center gap-2" style="color: var(--primary);">
+              <span>${label}</span>
+              <span class="text-xs font-sans opacity-60">(${groups[dateStr].length} ${groups[dateStr].length === 1 ? 'game' : 'games'})</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${cards}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMonthGrid(container, list) {
+      const monthVal = document.getElementById('filterMonth').value;
+      const targetMonth = monthVal === 'ALL' ? '2026-12' : monthVal;
+      const [y, m] = targetMonth.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1);
+      const startDow = firstDay.getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const byDate = {};
+      list.forEach(g => {
+        if (!byDate[g.date]) byDate[g.date] = [];
+        byDate[g.date].push(g);
+      });
+
+      const dowHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+        .map(d => `<div class="text-center text-xs font-bold uppercase tracking-wider py-2 opacity-75">${d}</div>`).join('');
+
+      let cells = '';
+      for (let i = 0; i < startDow; i++) {
+        cells += `<div class="min-h-[90px] rounded-xl bg-black/15 border border-white/5 opacity-30"></div>`;
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayGames = byDate[iso] || [];
+        const isToday = iso === '2026-12-26';
+
+        const pills = dayGames.slice(0, 4).map(g => {
+          const isFinal = g.status.startsWith('FINAL');
+          const isLive = g.status === 'LIVE';
+          const bg = isLive ? 'bg-red-600/40 border-red-400' : isFinal ? 'bg-white/10 border-white/20' : 'bg-sky-500/20 border-sky-400/30';
+          const scoreTxt = (g.awayScore !== null && g.homeScore !== null) ? ` ${g.awayScore}-${g.homeScore}` : '';
+          return `<button onclick="openGameModal('${g.id}')" class="w-full text-left text-[10px] font-semibold px-1.5 py-0.5 rounded border truncate hover:brightness-125 cursor-pointer ${bg}">
+            ${g.away}@${g.home}${scoreTxt}
+          </button>`;
+        }).join('');
+
+        const more = dayGames.length > 4 ? `<div class="text-[10px] opacity-70 pl-1">+${dayGames.length - 4} more</div>` : '';
+
+        cells += `
+          <div class="min-h-[95px] rounded-xl p-1.5 glass-card flex flex-col gap-1 ${isToday ? 'ring-2' : ''}"
+               style="${isToday ? 'border-color: var(--primary); --tw-ring-color: var(--primary);' : ''}">
+            <div class="flex items-center justify-between text-xs font-bold px-1">
+              <span class="${isToday ? 'text-amber-400' : 'opacity-80'}">${day}</span>
+              ${isToday ? '<span class="text-[9px] uppercase px-1 rounded bg-amber-500/25 text-amber-300">Today</span>' : ''}
+            </div>
+            <div class="space-y-1 flex-1">${pills}${more}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="glass-card rounded-2xl p-4 overflow-x-auto">
+          <div class="min-w-[680px]">
+            <div class="grid grid-cols-7 gap-2 mb-1">${dowHeaders}</div>
+            <div class="grid grid-cols-7 gap-2">${cells}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LIVE NHL WEB API INTEGRATION (CORS-Safe Proxy Toggle)
+       ===================================================================== */
+    async function syncLiveNHLApi() {
+      const btn = document.getElementById('syncApiBtn');
+      const spinner = document.getElementById('syncSpinner');
+      const useProxy = document.getElementById('useCorsProxy').checked;
+
+      btn.disabled = true;
+      spinner.classList.add('animate-spin');
+
+      const baseUrl = 'https://api-web.nhle.com/v1/score/now';
+      const targetUrl = useProxy ? `https://corsproxy.io/?${encodeURIComponent(baseUrl)}` : baseUrl;
+
+      try {
+        const res = await fetch(targetUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        let updatedCount = 0;
+        if (data && Array.isArray(data.games)) {
+          data.games.forEach(apiGame => {
+            const away = apiGame.awayTeam?.abbrev;
+            const home = apiGame.homeTeam?.abbrev;
+            const date = apiGame.gameDate || '2026-12-26';
+            if (!away || !home) return;
+
+            const id = `${date}-${away}-${home}`;
+            const state = apiGame.gameState;
+            let status = 'UPCOMING';
+            if (state === 'FINAL' || state === 'OFF') {
+              const pType = apiGame.gameOutcome?.lastPeriodType;
+              status = pType === 'OT' ? 'FINAL/OT' : pType === 'SO' ? 'FINAL/SO' : 'FINAL';
+            } else if (state === 'LIVE' || state === 'CRIT') {
+              status = 'LIVE';
+            }
+
+            const existing = games.find(g => g.id === id);
+            const awayScore = apiGame.awayTeam?.score ?? null;
+            const homeScore = apiGame.homeTeam?.score ?? null;
+            const venue = apiGame.venue?.default || 'NHL Arena';
+
+            if (existing) {
+              existing.status = status;
+              existing.awayScore = awayScore;
+              existing.homeScore = homeScore;
+              if (status === 'LIVE' && apiGame.clock?.timeRemaining) {
+                existing.period = `P${apiGame.periodDescriptor?.number || 1} • ${apiGame.clock.timeRemaining}`;
+              }
+            } else {
+              games.push({
+                id, date, time: 'TBD', away, home, awayScore, homeScore, status, venue, event: 'NHL API Synced'
+              });
+            }
+            updatedCount++;
+          });
+        }
+
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem('nhl_2627_last_sync', ts);
+        document.getElementById('kpiSynced').textContent = ts;
+        document.getElementById('kpiSyncMode').textContent = `Synced ${updatedCount} games`;
+        saveGames();
+        showToast(`Synced ${updatedCount} games from NHL Web API!`, 'success');
+      } catch (err) {
+        showToast('Live API blocked or unreachable—keeping pre-seeded 2026–27 data.', 'error');
+        document.getElementById('kpiSyncMode').textContent = 'Fallback Active';
+      } finally {
+        btn.disabled = false;
+        spinner.classList.remove('animate-spin');
+      }
+    }
+
+    /* =====================================================================
+       GEMINI AI 1-WEEK PREDICTION HUB
+       ===================================================================== */
+    function getUpcomingWeekGames() {
+      return games.filter(g => g.date >= '2026-12-26' && g.date <= '2027-01-02' && !g.status.startsWith('FINAL')).slice(0, 12);
+    }
+
+    async function runGeminiPredictions() {
+      const apiKey = document.getElementById('geminiApiKey').value.trim();
+      const model = document.getElementById('geminiModelSelect').value;
+
+      if (!apiKey) {
+        showToast('Please enter your Gemini API key, or click "Demo Preview".', 'error');
+        return;
+      }
+      localStorage.setItem('nhl_2627_gemini_key', apiKey);
+
+      const weekGames = getUpcomingWeekGames();
+      const btn = document.getElementById('predictBtn');
+      btn.disabled = true;
+      btn.textContent = 'Predicting...';
+
+      const prompt = `You are an expert NHL hockey analytics engine. Predict realistic final scores for these upcoming 2026-2027 NHL games.
+Return ONLY a valid JSON array where each object has:
+"id" (exact id from list), "awayScore" (int), "homeScore" (int), "otProb" (int 0-100), "winPctHome" (int 0-100), "note" (1 crisp tactical sentence).
+
+Games:
+${JSON.stringify(weekGames.map(g => ({ id: g.id, date: g.date, away: g.away, home: g.home, event: g.event || '' })))}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(rawText);
+
+        parsed.forEach(p => { predictions[p.id] = p; });
+        localStorage.setItem('nhl_2627_predictions', JSON.stringify(predictions));
+        document.getElementById('predictionSourceLabel').textContent = `Gemini AI Forecast (${model})`;
+        renderPredictions();
+        renderCalendar();
+        showToast(`Generated ${parsed.length} AI game predictions!`, 'success');
+      } catch (err) {
+        showToast(`Gemini API error: ${err.message}. Try Demo Preview.`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Predict Next 7 Days';
+      }
+    }
+
+    function runDemoPredictions() {
+      const weekGames = getUpcomingWeekGames();
+      const notes = [
+        'Fast transition game and power-play efficiency should decide the third period.',
+        'Goaltending battle likely; expect tight neutral-zone checking early.',
+        'Home-ice last change creates favorable top-six matchup edges.',
+        'High-danger slot chances favor the road club on the forecheck.',
+        'Special teams momentum could swing this one into overtime.'
+      ];
+      weekGames.forEach((g, idx) => {
+        const a = Math.floor(Math.random() * 4) + 1;
+        const h = Math.floor(Math.random() * 4) + 2;
+        predictions[g.id] = {
+          id: g.id,
+          awayScore: a === h ? a : a,
+          homeScore: a === h ? h + 1 : h,
+          otProb: Math.floor(Math.random() * 28) + 18,
+          winPctHome: h > a ? Math.floor(Math.random() * 20) + 55 : Math.floor(Math.random() * 18) + 32,
+          note: notes[idx % notes.length]
+        };
+      });
+      localStorage.setItem('nhl_2627_predictions', JSON.stringify(predictions));
+      document.getElementById('predictionSourceLabel').textContent = 'Demo Preview AI Forecast (Offline Sample)';
+      renderPredictions();
+      renderCalendar();
+      showToast('Loaded Demo AI predictions for the upcoming week!', 'info');
+    }
+
+    function renderPredictions() {
+      const container = document.getElementById('predictionsContainer');
+      const grid = document.getElementById('predictionsGrid');
+      const keys = Object.keys(predictions);
+      if (!keys.length) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+
+      grid.innerHTML = keys.map(id => {
+        const g = games.find(x => x.id === id);
+        const p = predictions[id];
+        if (!g || !p) return '';
+        return `
+          <div class="rounded-xl p-3.5 bg-black/35 border" style="border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between text-[11px] opacity-75 mb-1">
+              <span>${g.date}</span>
+              <span style="color: var(--primary);">OT/SO: ${p.otProb}%</span>
+            </div>
+            <div class="flex items-center justify-between font-display text-lg font-bold">
+              <span>${g.away} @ ${g.home}</span>
+              <span style="color: var(--primary-bright);">${p.awayScore} – ${p.homeScore}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden my-2">
+              <div class="h-full rounded-full" style="width: ${p.winPctHome}%; background: var(--primary);"></div>
+            </div>
+            <div class="text-[11px] leading-snug opacity-85">${p.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearPredictions() {
+      predictions = {};
+      localStorage.removeItem('nhl_2627_predictions');
+      renderPredictions();
+      renderCalendar();
+    }
+
+    /* =====================================================================
+       GAME DETAIL MODAL (Manual Override / Notes)
+       ===================================================================== */
+    function openGameModal(id) {
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      currentGameModalId = id;
+      const modal = document.getElementById('gameModal');
+      const content = document.getElementById('gameModalContent');
+      const pred = predictions[id];
+
+      content.innerHTML = `
+        <div class="text-xs uppercase tracking-wider font-semibold mb-1" style="color: var(--primary);">
+          ${g.date} • ${g.time} ${g.event ? '• ' + g.event : ''}
+        </div>
+        <h3 class="font-display text-3xl font-bold mb-1">${g.away} @ ${g.home}</h3>
+        <p class="text-xs opacity-75 mb-4">${TEAM_NAMES[g.away] || g.away} at ${TEAM_NAMES[g.home] || g.home} — ${g.venue || 'NHL Arena'}</p>
+
+        ${pred ? `
+          <div class="rounded-xl p-3 mb-4 border bg-black/30" style="border-color: var(--primary);">
+            <div class="text-xs font-bold mb-0.5" style="color: var(--primary);">✦ AI Prediction: ${g.away} ${pred.awayScore} – ${g.home} ${pred.homeScore}</div>
+            <div class="text-xs opacity-85">${pred.note}</div>
+          </div>` : ''}
+
+        <div class="space-y-3 border-t pt-4" style="border-color: rgba(255,255,255,0.12);">
+          <div class="text-xs font-bold uppercase tracking-wider opacity-80">Update / Override Score</div>
+          <div class="grid grid-cols-3 gap-2 text-sm">
+            <div>
+              <label class="block text-xs opacity-70 mb-1">Status</label>
+              <select id="editStatus" class="w-full rounded-xl px-2 py-2 bg-black/40 border" style="border-color: var(--border-subtle);">
+                ${['UPCOMING', 'LIVE', 'FINAL', 'FINAL/OT', 'FINAL/SO'].map(s => `<option value="${s}" ${g.status === s ? 'selected' : ''} class="bg-slate-900">${s}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs opacity-70 mb-1">${g.away} Score</label>
+              <input type="number" id="editAwayScore" value="${g.awayScore ?? 0}" min="0" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+            </div>
+            <div>
+              <label class="block text-xs opacity-70 mb-1">${g.home} Score</label>
+              <input type="number" id="editHomeScore" value="${g.homeScore ?? 0}" min="0" class="w-full rounded-xl px-3 py-2 bg-black/40 border" style="border-color: var(--border-subtle);" />
+            </div>
+          </div>
+          <button onclick="saveGameEdit()" class="w-full metallic-btn rounded-xl py-2.5 text-sm cursor-pointer">Save Changes</button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveGameEdit() {
+      const g = games.find(x => x.id === currentGameModalId);
+      if (!g) return;
+      g.status = document.getElementById('editStatus').value;
+      g.awayScore = Number(document.getElementById('editAwayScore').value);
+      g.homeScore = Number(document.getElementById('editHomeScore').value);
+      saveGames();
+      closeGameModal();
+      showToast(`Updated ${g.away} @ ${g.home} (${g.status})`, 'success');
+    }
+
+    function closeGameModal() {
+      document.getElementById('gameModal').classList.add('hidden');
+      document.getElementById('gameModal').classList.remove('flex');
+    }
+
+    /* =====================================================================
+       ADD CUSTOM GAME & IMPORT / EXPORT (.ICS & .JSON)
+       ===================================================================== */
+    function openAddGameModal() {
+      document.getElementById('addGameModal').classList.remove('hidden');
+      document.getElementById('addGameModal').classList.add('flex');
+    }
+    function closeAddGameModal() {
+      document.getElementById('addGameModal').classList.add('hidden');
+      document.getElementById('addGameModal').classList.remove('flex');
+    }
+
+    function submitNewGame(e) {
+      e.preventDefault();
+      const date = document.getElementById('newGameDate').value;
+      const time = document.getElementById('newGameTime').value;
+      const away = document.getElementById('newGameAway').value.trim().toUpperCase();
+      const home = document.getElementById('newGameHome').value.trim().toUpperCase();
+      const venue = document.getElementById('newGameVenue').value.trim();
+      const status = document.getElementById('newGameStatus').value;
+      const awayScore = status === 'UPCOMING' ? null : Number(document.getElementById('newGameAwayScore').value);
+      const homeScore = status === 'UPCOMING' ? null : Number(document.getElementById('newGameHomeScore').value);
+
+      games.push({ id: `${date}-${away}-${home}-${Date.now()}`, date, time, away, home, awayScore, homeScore, status, venue, event: 'Custom Entry' });
+      saveGames();
+      closeAddGameModal();
+      showToast(`Added ${away} @ ${home} on ${date}!`, 'success');
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify({ season: '2026-2027', exportedAt: new Date().toISOString(), games, predictions }, null, 2);
+      downloadFile(payload, 'nhl_2026_2027_calendar_backup.json', 'application/json');
+      showToast('Exported JSON backup!', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.games)) {
+            games = parsed.games;
+            if (parsed.predictions) predictions = parsed.predictions;
+            saveGames();
+            renderPredictions();
+            showToast(`Imported ${games.length} games from JSON!`, 'success');
+          } else {
+            throw new Error('Invalid format');
+          }
+        } catch {
+          showToast('Invalid JSON file format.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportICS() {
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NHL 2026-2027 Calendar//EN'];
+      games.forEach(g => {
+        const dt = g.date.replace(/-/g, '');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:${g.id}@nhl2627`);
+        lines.push(`DTSTART;VALUE=DATE:${dt}`);
+        lines.push(`SUMMARY:NHL: ${g.away} @ ${g.home} (${g.status})`);
+        lines.push(`LOCATION:${g.venue || 'NHL Arena'}`);
+        lines.push(`DESCRIPTION:${g.event || '2026-2027 NHL Regular Season'}`);
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      downloadFile(lines.join('\r\n'), 'nhl_2026_2027_schedule.ics', 'text/calendar');
+      showToast('Exported .ICS calendar file!', 'success');
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS & INIT
+       ===================================================================== */
+    document.getElementById('teamThemeSelect').addEventListener('change', e => applyTeamTheme(e.target.value));
+    document.getElementById('filterTeam').addEventListener('change', renderCalendar);
+    document.getElementById('filterMonth').addEventListener('change', renderCalendar);
+    document.getElementById('filterStatus').addEventListener('change', renderCalendar);
+    document.getElementById('searchInput').addEventListener('input', renderCalendar);
+
+    window.addEventListener('DOMContentLoaded', loadState);
+  </script>
+</body>
+</html>
